@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0080C8">
+  <meta name="description" content="Relatório de Ocorrências (RDO) da Operação da CBTU.">
+  <title>RDO — Operação CBTU</title>
+  <link rel="icon" href="assets/cbtu-icone.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="acesso" class="acesso">
+    <div class="acesso-card">
+      <img class="acesso-logo" src="assets/cbtu-logo.png" alt="Companhia Brasileira de Trens Urbanos — CBTU">
+      <p class="acesso-area">Operação</p>
+      <h1>Relatório de Ocorrências (RDO)</h1>
+      <p class="acesso-texto">Informe nome completo e matrícula para iniciar. Não há consulta de cadastro: esses dados entram no relatório.</p>
+      <form id="form-acesso">
+        <div class="field">
+          <label for="nome">Nome completo</label>
+          <input id="nome" name="nome" autocomplete="name" maxlength="160" required>
+        </div>
+        <div class="field">
+          <label for="matricula">Matrícula</label>
+          <input id="matricula" name="matricula" autocomplete="off" maxlength="40" required>
+        </div>
+        <p id="acesso-erro" class="erro" hidden></p>
+        <button class="btn-primario" type="submit">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <header class="topo no-print">
+      <div class="topo-marca">
+        <img src="assets/cbtu-logo.png" alt="CBTU">
+        <div>
+          <strong>RDO</strong>
+          <span>Operação CBTU</span>
+        </div>
+      </div>
+      <div class="topo-usuario">
+        <p id="usuario-nome"></p>
+        <p id="usuario-matricula"></p>
+        <button id="btn-trocar" type="button">Trocar usuário</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <form id="form-rdo" class="painel no-print">
+        <h2>Dados do relatório</h2>
+        <p class="ajuda">Pode escrever do seu jeito. Ao montar, o sistema corrige o português e escreve o texto do relatório.</p>
+
+        <div class="field">
+          <label for="cargo">Cargo / Função</label>
+          <input id="cargo" maxlength="120" autocomplete="organization-title">
+        </div>
+
+        <div class="grade">
+          <div class="field">
+            <label for="data">Data</label>
+            <input id="data" type="date">
+          </div>
+          <div class="field">
+            <label for="protocolo">Nº de protocolo</label>
+            <input id="protocolo" maxlength="40" autocomplete="off" placeholder="Opcional">
+          </div>
+        </div>
+        <p class="ajuda">Se o protocolo ficar em branco, o campo sai vazio no impresso para preenchimento à mão.</p>
+
+        <div class="field">
+          <label for="setor">Setor destinatário</label>
+          <textarea id="setor" rows="2" maxlength="400" placeholder="Ex.: CCO, Manutenção de Via"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="unidade">Unidade</label>
+          <select id="unidade">
+            <option value="">Selecione, se quiser</option>
+            <option>Recife</option>
+            <option>João Pessoa</option>
+            <option>Maceió</option>
+            <option>Natal</option>
+            <option>Belo Horizonte</option>
+            <option>Administração Central</option>
+            <option value="outra">Outra</option>
+          </select>
+        </div>
+        <div id="unidade-outra-wrap" class="field" hidden>
+          <label for="unidade-outra">Qual unidade</label>
+          <input id="unidade-outra" maxlength="80">
+        </div>
+
+        <fieldset>
+          <legend>Ocorrência</legend>
+          <div class="field">
+            <label for="natureza">Natureza</label>
+            <select id="natureza">
+              <option value="">Selecione</option>
+              <optgroup label="Via e circulação">
+                <option>Atropelamento</option>
+                <option>Quase atropelamento</option>
+                <option>Pessoa na via</option>
+                <option>Invasão de via</option>
+                <option>Objeto na via</option>
+                <option>Animal na via</option>
+                <option>Queda de usuário na via ou na plataforma</option>
+                <option>Descarrilamento</option>
+                <option>Passagem em sinal fechado</option>
+              </optgroup>
+              <optgroup label="Composição e estação">
+                <option>Abertura indevida de porta</option>
+                <option>Evacuação de composição</option>
+                <option>Interdição de estação</option>
+                <option>Incêndio ou princípio de incêndio</option>
+                <option>Fumaça em composição ou estação</option>
+                <option>Alarme de emergência</option>
+              </optgroup>
+              <optgroup label="Pessoas e patrimônio">
+                <option>Agressão a empregado</option>
+                <option>Agressão entre usuários</option>
+                <option>Tumulto ou manifestação</option>
+                <option>Porte de arma ou objeto cortante</option>
+                <option>Objeto suspeito</option>
+                <option>Furto ou roubo</option>
+                <option>Vandalismo</option>
+                <option>Acidente com empregado</option>
+                <option>Usuário enfermo com risco à operação</option>
+              </optgroup>
+              <option value="outra">Outra (não está na lista)</option>
+            </select>
+            <p class="ajuda">Assuntos da Segurança Operacional. Se não estiver na lista, escolha Outra e escreva.</p>
+          </div>
+          <div id="natureza-outra-wrap" class="field" hidden>
+            <label for="natureza-outra">Natureza não listada</label>
+            <input id="natureza-outra" maxlength="120" placeholder="Escreva a natureza">
+          </div>
+          <div class="field">
+            <label for="local">Local</label>
+            <input id="local" maxlength="160" placeholder="Estação, trecho ou km">
+          </div>
+          <div class="field">
+            <label for="linha">Linha / ramal</label>
+            <input id="linha" maxlength="120">
+          </div>
+          <div class="grade">
+            <div class="field">
+              <label for="hora-inicio">Horário da ocorrência</label>
+              <input id="hora-inicio" type="time">
+            </div>
+            <div class="field">
+              <label for="hora-fim">Horário da normalização</label>
+              <input id="hora-fim" type="time">
+            </div>
+          </div>
+          <div class="field">
+            <label for="prefixo">Prefixo / composição</label>
+            <input id="prefixo" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="relato">Descrição da ocorrência</label>
+            <textarea id="relato" rows="8" maxlength="8000" placeholder="Conte os fatos como aconteceram. Pode ser em frases curtas."></textarea>
+            <p class="ajuda">Pode escrever em tópicos ou frases soltas. O sistema corrige o português e junta as informações num texto corrido.</p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Repercussão e providências</legend>
+          <div class="grade">
+            <div class="field">
+              <label for="atraso">Atraso (minutos)</label>
+              <input id="atraso" inputmode="numeric" maxlength="6" placeholder="Opcional">
+            </div>
+            <div class="field">
+              <label for="interrupcao">Interrupção da circulação</label>
+              <select id="interrupcao">
+                <option value="">Não informar</option>
+                <option>Sim</option>
+                <option>Não</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="providencias">Providências adotadas</label>
+            <textarea id="providencias" rows="4" maxlength="4000"></textarea>
+          </div>
+          <div class="field">
+            <label for="observacoes">Observações</label>
+            <textarea id="observacoes" rows="3" maxlength="4000"></textarea>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <div class="label-linha">
+            <label for="assunto">Assunto</label>
+            <button id="btn-assunto-auto" class="btn-texto" type="button">Usar sugestão automática</button>
+          </div>
+          <input id="assunto" maxlength="240" autocomplete="off">
+          <p class="ajuda">No relatório o assunto sai em negrito e em maiúsculas. A sugestão usa natureza, local e data. Você pode editar.</p>
+        </div>
+
+        <p id="form-erro" class="erro" hidden></p>
+        <button id="btn-montar" class="btn-primario" type="submit">Montar relatório</button>
+      </form>
+
+      <div class="preview-panel">
+        <div id="acoes" class="acoes no-print" hidden>
+          <button id="btn-pdf" class="btn-primario" type="button">Gerar PDF</button>
+          <button id="btn-imprimir" class="btn-secundario" type="button">Imprimir</button>
+        </div>
+        <p id="preview-vazio" class="preview-vazio no-print">O relatório aparece aqui depois de montado, pronto para PDF e impressão.</p>
+        <article id="folha" class="folha" hidden></article>
+      </div>
+    </div>
+  </div>
+
+  <div id="pdf-host" class="pdf-host" aria-hidden="true"></div>
+  <script src="vendor/html2pdf.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
