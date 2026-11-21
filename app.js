@@ -8,6 +8,8 @@ let assuntoTravado = false;
 let gerado = false;
 let silencioso = false;
 let tituloOriginal = document.title;
+let evidencias = [];
+let textoIa = null;
 
 const CAMPOS = [
   "cargo",
@@ -63,6 +65,7 @@ function dataValida(iso) {
 }
 
 function formatarData(iso) {
+  if (!dataValida(iso)) return "";
   const [ano, mes, dia] = iso.split("-");
   return `${dia}/${mes}/${ano}`;
 }
@@ -346,6 +349,15 @@ function montarRepercussao() {
 }
 
 function montarTextoRelatorio() {
+  if (textoIa?.length) {
+    const paragrafos = [...textoIa];
+    const junto = paragrafos.join(" ").toLocaleLowerCase("pt-BR");
+    if (evidencias.length && !junto.includes("anexo")) {
+      paragrafos.push(evidencias.length === 1 ? "A evidência segue em anexo." : "As evidências seguem em anexo.");
+    }
+    return paragrafos;
+  }
+
   const paragrafos = [];
   const abertura = montarAbertura();
   if (abertura) paragrafos.push(abertura);
@@ -368,6 +380,9 @@ function montarTextoRelatorio() {
     paragrafos.push(...resto);
   }
 
+  if (evidencias.length === 1) paragrafos.push("A evidência segue em anexo.");
+  else if (evidencias.length > 1) paragrafos.push("As evidências seguem em anexo.");
+
   return paragrafos;
 }
 
@@ -384,7 +399,24 @@ function renderizarFolha() {
     ? `<div class="cheio"><span class="k">Unidade</span><span class="v">${escapar(unidade)}</span></div>`
     : "";
 
+  const cargo = texto("cargo");
+  const metaAssinatura = cargo
+    ? `Matrícula ${escapar(usuario.matricula)} · ${escapar(cargo)}`
+    : `Matrícula ${escapar(usuario.matricula)}`;
+
+  const anexosHtml = evidencias.length
+    ? `<section class="anexos html2pdf__page-break">
+      <h2 class="anexos-titulo">Anexo — Evidências</h2>
+      ${evidencias.map((item, indice) => `
+        <figure class="anexo-foto avoid-break">
+          <img src="${item.url}" alt="Evidência ${indice + 1}">
+          <figcaption>Evidência ${indice + 1}${item.nome ? ` — ${escapar(item.nome)}` : ""}</figcaption>
+        </figure>`).join("")}
+    </section>`
+    : "";
+
   $("folha").innerHTML = `
+    <div class="folha-corpo">
     <header class="folha-topo">
       <div class="marca">
         <img src="assets/cbtu-logo.png" alt="Companhia Brasileira de Trens Urbanos — CBTU">
@@ -417,9 +449,20 @@ function renderizarFolha() {
       <div class="assinatura-linha"></div>
       <div class="assinatura-legenda">Assinatura do relator</div>
       <div class="assinatura-nome">${escapar(usuario.nome)}</div>
-      <div class="assinatura-meta">Matrícula ${escapar(usuario.matricula)} · ${escapar(texto("cargo"))}</div>
+      <div class="assinatura-meta">${metaAssinatura}</div>
     </div>
-    <footer class="folha-rodape">Companhia Brasileira de Trens Urbanos · Operação</footer>
+    <footer class="folha-rodape">
+      <p>Companhia Brasileira de Trens Urbanos · Operação</p>
+      <p class="selo-produto">
+        <svg class="selo-icone" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+          <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+        </svg>
+        Produto privado · criado por Ewerton Alexander
+      </p>
+    </footer>
+    </div>
+    ${anexosHtml}
   `;
 }
 
@@ -601,21 +644,13 @@ function mostrarRelatorio() {
 
 function validarRelatorio() {
   aplicarAssuntoAuto();
-  const faltas = [
-    [!texto("cargo"), "cargo", "Informe o cargo ou a função."],
-    [!dataValida(texto("data")), "data", "Informe a data."],
-    [!texto("setor"), "setor", "Informe o setor destinatário."],
-    [!texto("assunto"), "assunto", "Informe o assunto, ou preencha natureza e local para a sugestão entrar sozinha."],
-    [!texto("relato"), "relato", "Escreva o relato da ocorrência."],
-  ];
-  const falta = faltas.find(([condicao]) => condicao);
-  if (!falta) {
-    mostrarErro("form-erro", "");
-    return true;
+  if (texto("data") && !dataValida(texto("data"))) {
+    mostrarErro("form-erro", "A data informada não é válida.");
+    $("data").focus();
+    return false;
   }
-  mostrarErro("form-erro", falta[2]);
-  $(falta[1]).focus();
-  return false;
+  mostrarErro("form-erro", "");
+  return true;
 }
 
 function aoEditar() {
@@ -626,14 +661,12 @@ function aoEditar() {
   if (["natureza", "natureza-outra", "local", "data"].includes(document.activeElement?.id)) {
     aplicarAssuntoAuto();
   }
-  if (gerado && dataValida(texto("data"))) {
-    renderizarFolha();
-  }
+  if (gerado) renderizarFolha();
   salvarRascunho();
 }
 
 function validarSilencioso() {
-  return texto("cargo") && dataValida(texto("data")) && texto("setor") && texto("assunto") && texto("relato");
+  return !texto("data") || dataValida(texto("data"));
 }
 
 function entrar(nome, matricula) {
@@ -649,6 +682,9 @@ function sair() {
   usuario = null;
   gerado = false;
   assuntoTravado = false;
+  evidencias = [];
+  textoIa = null;
+  renderizarListaEvidencias();
   sessionStorage.removeItem(CHAVE_USUARIO);
   sessionStorage.removeItem(CHAVE_RASCUNHO);
   $("form-acesso").reset();
@@ -712,18 +748,27 @@ async function gerarPdf() {
   const clone = $("folha").cloneNode(true);
   clone.hidden = false;
   clone.classList.add("folha-pdf");
-  const imagem = clone.querySelector("img");
   host.appendChild(clone);
+  const rolagemX = window.scrollX;
+  const rolagemY = window.scrollY;
+  window.scrollTo(0, 0);
   try {
-    if (imagem) await imagem.decode();
+    await Promise.all([...clone.querySelectorAll("img")].map((item) => item.decode().catch(() => {})));
     await html2pdf()
       .set({
         margin: 0,
         filename: nomeArquivo(),
         image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true },
+        html2canvas: {
+          scale: window.innerWidth < 800 ? 1.5 : 2,
+          backgroundColor: "#ffffff",
+          useCORS: true,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: 794,
+        },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"], avoid: [".avoid-break", "tr", ".assinatura"] },
+        pagebreak: { mode: ["legacy"] },
       })
       .from(clone)
       .save();
@@ -731,10 +776,56 @@ async function gerarPdf() {
     mostrarErro("form-erro", "Não foi possível baixar o PDF. A impressão foi aberta para você salvar como PDF.");
     window.print();
   } finally {
+    window.scrollTo(rolagemX, rolagemY);
     host.replaceChildren();
     botao.disabled = false;
     botao.textContent = "Gerar PDF";
   }
+}
+
+function renderizarListaEvidencias() {
+  const lista = $("evidencias-lista");
+  if (!lista) return;
+  lista.innerHTML = evidencias.map((item) => `
+    <figure class="evidencia-item">
+      <img src="${item.url}" alt="">
+      <figcaption>${escapar(item.nome)}</figcaption>
+      <button type="button" data-id="${escapar(item.id)}">Remover</button>
+    </figure>
+  `).join("");
+}
+
+function lerImagem(arquivo) {
+  return new Promise((resolve, reject) => {
+    if (arquivo.type && !arquivo.type.startsWith("image/")) {
+      reject(arquivo.name);
+      return;
+    }
+    const leitor = new FileReader();
+    leitor.onerror = () => reject(arquivo.name);
+    leitor.onload = () => {
+      const imagem = new Image();
+      imagem.onload = () => {
+        const limite = 1600;
+        const escala = Math.min(1, limite / Math.max(imagem.width, imagem.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(imagem.width * escala));
+        canvas.height = Math.max(1, Math.round(imagem.height * escala));
+        const contexto = canvas.getContext("2d");
+        contexto.fillStyle = "#ffffff";
+        contexto.fillRect(0, 0, canvas.width, canvas.height);
+        contexto.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+        resolve({
+          id: crypto.randomUUID(),
+          nome: arquivo.name,
+          url: canvas.toDataURL("image/jpeg", 0.86),
+        });
+      };
+      imagem.onerror = () => reject(arquivo.name);
+      imagem.src = leitor.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
 }
 
 $("form-acesso").addEventListener("submit", (evento) => {
@@ -754,8 +845,48 @@ $("form-acesso").addEventListener("submit", (evento) => {
 
 $("btn-trocar").addEventListener("click", sair);
 
+function abrirModalIa() {
+  $("modal-ia").hidden = false;
+  $("modal-ia-fechar").focus();
+}
+
+function fecharModalIa() {
+  $("modal-ia").hidden = true;
+  $("btn-montar").focus();
+}
+
+function dadosParaIa() {
+  return {
+    nome: usuario?.nome || "",
+    matricula: usuario?.matricula || "",
+    cargo: texto("cargo"),
+    data: formatarData(texto("data")),
+    protocolo: texto("protocolo"),
+    setor: texto("setor"),
+    unidade: valorUnidade(),
+    natureza: valorNatureza(),
+    local: texto("local"),
+    linha: texto("linha"),
+    horaInicio: horaTexto(texto("hora-inicio")),
+    horaFim: horaTexto(texto("hora-fim")),
+    prefixo: texto("prefixo"),
+    relato: texto("relato"),
+    atraso: texto("atraso"),
+    interrupcao: texto("interrupcao"),
+    providencias: texto("providencias"),
+    observacoes: texto("observacoes"),
+    assunto: texto("assunto"),
+    evidencias: evidencias.map((item) => item.nome),
+  };
+}
+
+function temFatoParaIa(dados) {
+  return ["natureza", "local", "relato", "providencias", "observacoes", "prefixo"].some((campo) => dados[campo]);
+}
+
 $("form-rdo").addEventListener("submit", async (evento) => {
   evento.preventDefault();
+  textoIa = null;
   if (!validarRelatorio()) return;
   const botao = $("btn-montar");
   botao.disabled = true;
@@ -783,10 +914,47 @@ $("form-rdo").addEventListener("input", (evento) => {
 
 $("form-rdo").addEventListener("change", aoEditar);
 
+$("evidencias").addEventListener("change", async () => {
+  const arquivos = [...$("evidencias").files];
+  $("evidencias").value = "";
+  if (!arquivos.length) return;
+  const limite = 12;
+  const espaco = limite - evidencias.length;
+  if (espaco <= 0) {
+    mostrarErro("form-erro", "O relatório aceita até 12 imagens.");
+    return;
+  }
+  const falhas = [];
+  for (const arquivo of arquivos.slice(0, espaco)) {
+    try {
+      evidencias.push(await lerImagem(arquivo));
+    } catch (nome) {
+      falhas.push(nome);
+    }
+  }
+  renderizarListaEvidencias();
+  if (gerado) renderizarFolha();
+  if (arquivos.length > espaco) {
+    mostrarErro("form-erro", "O relatório aceita até 12 imagens. As primeiras foram anexadas.");
+  } else if (falhas.length) {
+    mostrarErro("form-erro", `Não foi possível abrir: ${falhas.join(", ")}.`);
+  } else {
+    mostrarErro("form-erro", "");
+  }
+});
+
+$("evidencias-lista").addEventListener("click", (evento) => {
+  const botao = evento.target.closest("button[data-id]");
+  if (!botao) return;
+  evidencias = evidencias.filter((item) => item.id !== botao.dataset.id);
+  renderizarListaEvidencias();
+  if (gerado) renderizarFolha();
+});
+
 $("btn-assunto-auto").addEventListener("click", () => {
   assuntoTravado = false;
   aplicarAssuntoAuto();
-  if (gerado && validarSilencioso()) renderizarFolha();
+  if (gerado) renderizarFolha();
   salvarRascunho();
   $("assunto").focus();
 });
@@ -796,6 +964,59 @@ $("btn-imprimir").addEventListener("click", () => {
   renderizarFolha();
   document.title = nomeArquivo().replace(/\.pdf$/, "");
   window.print();
+});
+
+$("btn-ia").addEventListener("click", async () => {
+  if (!validarRelatorio()) return;
+  const dados = dadosParaIa();
+  if (!temFatoParaIa(dados)) {
+    mostrarErro("form-erro", "Descreva a ocorrência antes de usar a inteligência artificial.");
+    $("relato").focus();
+    return;
+  }
+  mostrarErro("form-erro", "");
+  const botao = $("btn-ia");
+  botao.disabled = true;
+  $("btn-montar").disabled = true;
+  botao.textContent = "Gerando com IA…";
+  try {
+    const resposta = await fetch("/.netlify/functions/gerar-ia", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dados),
+      signal: AbortSignal.timeout(25000),
+    });
+    const corpo = await resposta.json().catch(() => null);
+    if (!resposta.ok || !corpo?.ok || !Array.isArray(corpo.paragrafos) || !corpo.paragrafos.length) {
+      if (corpo?.motivo === "vazio") {
+        mostrarErro("form-erro", "Descreva a ocorrência antes de usar a inteligência artificial.");
+      } else {
+        abrirModalIa();
+      }
+      return;
+    }
+    textoIa = corpo.paragrafos.filter((item) => String(item).trim());
+    if (corpo.assunto && !assuntoTravado) {
+      silencioso = true;
+      $("assunto").value = maiusculas(corpo.assunto);
+      silencioso = false;
+    }
+    mostrarRelatorio();
+  } catch {
+    abrirModalIa();
+  } finally {
+    botao.disabled = false;
+    $("btn-montar").disabled = false;
+    botao.textContent = "Gerar relatório com IA";
+  }
+});
+
+$("modal-ia-fechar").addEventListener("click", fecharModalIa);
+$("modal-ia").addEventListener("click", (evento) => {
+  if (evento.target === $("modal-ia")) fecharModalIa();
+});
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape" && !$("modal-ia").hidden) fecharModalIa();
 });
 
 $("btn-pdf").addEventListener("click", gerarPdf);

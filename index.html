@@ -34,15 +34,18 @@
   <div id="app" hidden>
     <header class="topo no-print">
       <div class="topo-marca">
-        <img src="assets/cbtu-logo.png" alt="CBTU">
-        <div>
-          <strong>RDO</strong>
-          <span>Operação CBTU</span>
+        <img src="assets/cbtu-logo.png" alt="Companhia Brasileira de Trens Urbanos — CBTU">
+        <div class="topo-titulo">
+          <strong>Relatório de Ocorrências</strong>
+          <span>Segurança Operacional</span>
         </div>
       </div>
       <div class="topo-usuario">
-        <p id="usuario-nome"></p>
-        <p id="usuario-matricula"></p>
+        <div class="topo-pessoa">
+          <p class="topo-rotulo">Relator</p>
+          <p id="usuario-nome"></p>
+          <p id="usuario-matricula"></p>
+        </div>
         <button id="btn-trocar" type="button">Trocar usuário</button>
       </div>
     </header>
@@ -191,6 +194,16 @@
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend>Evidências</legend>
+          <div class="field">
+            <label for="evidencias">Imagens</label>
+            <input id="evidencias" type="file" accept="image/*" multiple>
+            <p class="ajuda">Pode anexar fotos em qualquer formato de imagem. Se houver imagens, o texto avisa que as evidências seguem em anexo e elas saem na página seguinte.</p>
+            <div id="evidencias-lista" class="evidencias-lista"></div>
+          </div>
+        </fieldset>
+
         <div class="field">
           <div class="label-linha">
             <label for="assunto">Assunto</label>
@@ -201,7 +214,10 @@
         </div>
 
         <p id="form-erro" class="erro" hidden></p>
-        <button id="btn-montar" class="btn-primario" type="submit">Montar relatório</button>
+        <div class="acoes-form">
+          <button id="btn-montar" class="btn-primario" type="submit">Montar relatório</button>
+          <button id="btn-ia" class="btn-secundario" type="button">Gerar relatório com IA</button>
+        </div>
       </form>
 
       <div class="preview-panel">
@@ -212,6 +228,15 @@
         <p id="preview-vazio" class="preview-vazio no-print">O relatório aparece aqui depois de montado, pronto para PDF e impressão.</p>
         <article id="folha" class="folha" hidden></article>
       </div>
+    </div>
+  </div>
+
+  <div id="modal-ia" class="modal no-print" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-ia-titulo">
+      <h2 id="modal-ia-titulo">Inteligência artificial fora do ar</h2>
+      <p>A inteligência artificial está fora do ar neste momento. A cota do dia pode ter acabado ou o serviço não respondeu.</p>
+      <p>Monte o relatório pelo botão <strong>Montar relatório</strong>.</p>
+      <button id="modal-ia-fechar" class="btn-primario" type="button">Entendi</button>
     </div>
   </div>
 
