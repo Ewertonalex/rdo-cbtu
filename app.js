@@ -453,13 +453,6 @@ function renderizarFolha() {
     </div>
     <footer class="folha-rodape">
       <p>Companhia Brasileira de Trens Urbanos · Operação</p>
-      <p class="selo-produto">
-        <svg class="selo-icone" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="5" y="11" width="14" height="9" rx="2"></rect>
-          <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
-        </svg>
-        Produto privado · criado por Ewerton Alexander
-      </p>
     </footer>
     </div>
     ${anexosHtml}

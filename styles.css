@@ -698,13 +698,17 @@ legend {
   box-shadow: none;
 }
 
-.folha.folha-pdf .bloco { margin-top: 8px; }
-.folha.folha-pdf .doc-titulo { margin-top: 10px; }
-.folha.folha-pdf .meta { margin-top: 8px; }
-.folha.folha-pdf .assunto-bloco { margin-top: 8px; }
+.folha.folha-pdf .folha-corpo,
+.folha.folha-pdf .folha-rodape {
+  min-height: 0 !important;
+  height: auto !important;
+  display: block !important;
+  margin-top: 0;
+}
+
 .folha.folha-pdf .assinatura { margin-top: 10px; }
 .folha.folha-pdf .assinatura-linha { height: 14mm; }
-.folha.folha-pdf .folha-rodape { margin-top: 12px; }
+.folha.folha-pdf .folha-rodape { margin-top: 12px !important; }
 
 @media (min-width: 981px) {
   .preview-panel {
@@ -718,14 +722,6 @@ legend {
     min-height: 0;
     display: block;
   }
-
-  .folha:not(.folha-pdf) .folha-corpo {
-    min-height: calc(297mm - 26mm);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .folha:not(.folha-pdf) .folha-rodape { margin-top: auto; }
 }
 
 @media (max-width: 980px) {
