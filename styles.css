@@ -811,6 +811,7 @@ legend {
   }
 
   .folha-rodape { margin-top: 18px; }
+  .selo-produto { display: none !important; }
   .meta { grid-template-columns: 1fr 1fr !important; }
   .meta div:nth-child(odd) { border-right: 1px solid var(--linha); }
   .meta div.cheio { grid-column: 1 / -1; border-right: 0; }

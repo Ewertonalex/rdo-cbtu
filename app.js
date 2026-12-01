@@ -748,6 +748,7 @@ async function gerarPdf() {
   const clone = $("folha").cloneNode(true);
   clone.hidden = false;
   clone.classList.add("folha-pdf");
+  clone.querySelectorAll(".selo-produto").forEach((selo) => selo.remove());
   host.appendChild(clone);
   const rolagemX = window.scrollX;
   const rolagemY = window.scrollY;
