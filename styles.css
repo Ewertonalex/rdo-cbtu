@@ -690,8 +690,8 @@ legend {
 }
 
 .folha.folha-pdf {
-  width: 210mm;
-  max-width: none;
+  width: 794px;
+  max-width: 794px;
   min-height: 0;
   margin: 0;
   padding: 8mm 12mm 8mm;
@@ -772,7 +772,7 @@ legend {
 
 @page {
   size: A4;
-  margin: 12mm 14mm 14mm;
+  margin: 0;
 }
 
 @media print {
@@ -802,7 +802,7 @@ legend {
     min-height: 0 !important;
     max-width: none;
     margin: 0;
-    padding: 0 !important;
+    padding: 12mm 14mm 14mm !important;
     box-shadow: none !important;
   }
 

@@ -742,6 +742,9 @@ async function gerarPdf() {
   clone.hidden = false;
   clone.classList.add("folha-pdf");
   clone.querySelectorAll(".selo-produto").forEach((selo) => selo.remove());
+  clone.style.width = "794px";
+  clone.style.maxWidth = "794px";
+  clone.style.margin = "0";
   host.appendChild(clone);
   const rolagemX = window.scrollX;
   const rolagemY = window.scrollY;
@@ -759,7 +762,7 @@ async function gerarPdf() {
           useCORS: true,
           scrollX: 0,
           scrollY: 0,
-          windowWidth: 794,
+          windowWidth: Math.max(window.innerWidth, 794),
         },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
         pagebreak: { mode: ["legacy"] },
@@ -956,7 +959,13 @@ $("btn-assunto-auto").addEventListener("click", () => {
 $("btn-imprimir").addEventListener("click", () => {
   if (!validarRelatorio()) return;
   renderizarFolha();
-  document.title = nomeArquivo().replace(/\.pdf$/, "");
+  const titulo = document.title;
+  document.title = " ";
+  const restaurar = () => {
+    document.title = titulo;
+    window.removeEventListener("afterprint", restaurar);
+  };
+  window.addEventListener("afterprint", restaurar);
   window.print();
 });
 
