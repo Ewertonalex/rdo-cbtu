@@ -241,7 +241,12 @@ legend {
   min-width: 0;
 }
 
-.topo-marca img { height: 48px; width: auto; }
+.topo-marca img {
+  height: 48px;
+  width: auto;
+  max-width: min(220px, 52vw);
+  object-fit: contain;
+}
 
 .topo-titulo {
   min-width: 0;
@@ -294,6 +299,7 @@ legend {
   font-size: 14px;
   font-weight: 700;
   color: var(--azul-tinta);
+  overflow-wrap: anywhere;
 }
 
 #usuario-matricula {
@@ -736,9 +742,28 @@ legend {
     padding: 12px;
   }
 
+  .topo-marca img {
+    height: 40px;
+    max-width: min(180px, 48vw);
+  }
+
+  .topo-titulo { display: none; }
+
   .topo-usuario {
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .topo-pessoa {
+    flex: 1 1 160px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .topo-usuario button {
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   .topo-pessoa { text-align: left; }
@@ -775,13 +800,199 @@ legend {
   margin: 0;
 }
 
+.menu {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 16px 40px;
+}
+
+.menu h2 {
+  margin: 0 0 6px;
+  color: var(--azul-tinta);
+  font-size: 24px;
+}
+
+.menu-ajuda {
+  margin: 0 0 18px;
+  color: var(--suave);
+}
+
+.menu-grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.menu-botao {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 22px;
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #0080c8 0%, #084e78 100%);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 14px 28px rgba(8, 50, 76, 0.18);
+}
+
+.menu-botao-checkin {
+  background: linear-gradient(160deg, #009c57 0%, #0b6b40 100%);
+}
+
+.menu-botao strong {
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.menu-botao span:last-child {
+  font-size: 14px;
+  line-height: 1.35;
+  opacity: 0.92;
+}
+
+.menu-icone {
+  width: 64px;
+  height: 64px;
+  margin-bottom: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.menu-icone svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.checkin {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 12px 28px;
+}
+
+.checkin-palco {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #10202c;
+  min-height: 420px;
+  box-shadow: 0 12px 28px rgba(8, 50, 76, 0.16);
+}
+
+.checkin-video,
+.checkin-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #10202c;
+}
+
+.checkin-vivo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 16px 14px;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(8, 30, 48, 0), rgba(8, 30, 48, 0.78));
+  pointer-events: none;
+}
+
+.checkin-hora {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.checkin-data,
+.checkin-local,
+.checkin-nome {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.checkin-status {
+  margin: 12px 0;
+  color: var(--suave);
+  font-size: 14px;
+}
+
+.checkin-acoes {
+  display: grid;
+  gap: 8px;
+}
+
+.checkin-arquivo {
+  display: block;
+  margin-top: 14px;
+  color: var(--suave);
+  font-size: 13px;
+}
+
+.checkin-arquivo input {
+  margin-top: 8px;
+}
+
+.aviso-instalar {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 50, 76, 0.46);
+}
+
+.aviso-instalar-card {
+  width: min(440px, 100%);
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px 18px 16px;
+  box-shadow: 0 16px 40px rgba(8, 50, 76, 0.24);
+}
+
+.aviso-instalar-card h2 {
+  margin: 0 0 8px;
+  color: var(--azul-tinta);
+  font-size: 20px;
+}
+
+.aviso-instalar-card p {
+  margin: 0 0 14px;
+  color: var(--tinta);
+}
+
+.aviso-instalar-acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .menu-grade { grid-template-columns: 1fr; }
+  .menu-botao { aspect-ratio: 1.15; min-height: 180px; }
+}
+
 @media print {
   body {
     background: #fff !important;
     padding: 0 !important;
   }
 
-  .no-print, .pdf-host, #acesso { display: none !important; }
+  .no-print, .pdf-host, #acesso, #menu, #checkin, #aviso-instalar { display: none !important; }
 
   .workspace {
     display: block;

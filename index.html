@@ -4,9 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0080C8">
-  <meta name="description" content="Relatório de Ocorrências (RDO) da Operação da CBTU.">
+  <meta name="description" content="Relatório de Ocorrências e foto check-in da Operação da CBTU.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="RDO CBTU">
   <title>RDO — Operação CBTU</title>
   <link rel="icon" href="assets/cbtu-icone.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/cbtu-icone.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -14,8 +18,8 @@
     <div class="acesso-card">
       <img class="acesso-logo" src="assets/cbtu-logo.png" alt="Companhia Brasileira de Trens Urbanos — CBTU">
       <p class="acesso-area">Operação</p>
-      <h1>Relatório de Ocorrências (RDO)</h1>
-      <p class="acesso-texto">Informe nome completo e matrícula para iniciar. Não há consulta de cadastro: esses dados entram no relatório.</p>
+      <h1>Operação CBTU</h1>
+      <p class="acesso-texto">Informe nome completo e matrícula para iniciar. Não há consulta de cadastro: esses dados entram no relatório e na foto de check-in.</p>
       <form id="form-acesso">
         <div class="field">
           <label for="nome">Nome completo</label>
@@ -36,21 +40,43 @@
       <div class="topo-marca">
         <img src="assets/cbtu-logo.png" alt="Companhia Brasileira de Trens Urbanos — CBTU">
         <div class="topo-titulo">
-          <strong>Relatório de Ocorrências</strong>
+          <strong id="topo-titulo">Operação</strong>
           <span>Segurança Operacional</span>
         </div>
       </div>
       <div class="topo-usuario">
         <div class="topo-pessoa">
-          <p class="topo-rotulo">Relator</p>
+          <p class="topo-rotulo">Usuário</p>
           <p id="usuario-nome"></p>
           <p id="usuario-matricula"></p>
         </div>
+        <button id="btn-voltar-menu" type="button" hidden>Voltar ao menu</button>
         <button id="btn-trocar" type="button">Trocar usuário</button>
       </div>
     </header>
 
-    <div class="workspace">
+    <section id="menu" class="menu">
+      <h2>O que você vai fazer?</h2>
+      <p class="menu-ajuda">Escolha uma opção para continuar.</p>
+      <div class="menu-grade">
+        <button id="btn-abrir-relatorio" class="menu-botao" type="button">
+          <span class="menu-icone" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M14 8h14l10 10v22a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"></path><path d="M28 8v10h10"></path><path d="M18 26h12M18 32h12M18 38h8"></path></svg>
+          </span>
+          <strong>Criar relatório</strong>
+          <span>Montar o RDO da ocorrência</span>
+        </button>
+        <button id="btn-abrir-checkin" class="menu-botao menu-botao-checkin" type="button">
+          <span class="menu-icone" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M8 16h6l3-5h14l3 5h6a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V18a2 2 0 0 1 2-2z"></path><circle cx="24" cy="28" r="7"></circle></svg>
+          </span>
+          <strong>Foto check-in</strong>
+          <span>Tirar foto com local, data e hora</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="relatorio" class="workspace" hidden>
       <form id="form-rdo" class="painel no-print">
         <h2>Dados do relatório</h2>
         <p class="ajuda">Pode escrever do seu jeito. Ao montar, o sistema corrige o português e escreve o texto do relatório.</p>
@@ -236,6 +262,41 @@
         </p>
       </div>
     </div>
+
+    <section id="checkin" class="checkin" hidden>
+      <div class="checkin-palco">
+        <video id="checkin-video" class="checkin-video" playsinline autoplay muted></video>
+        <canvas id="checkin-canvas" class="checkin-canvas" hidden></canvas>
+        <div id="checkin-vivo" class="checkin-vivo">
+          <p id="checkin-hora" class="checkin-hora">--:--</p>
+          <p id="checkin-data" class="checkin-data"></p>
+          <p id="checkin-local" class="checkin-local">Buscando localização…</p>
+          <p id="checkin-nome" class="checkin-nome"></p>
+        </div>
+      </div>
+      <p id="checkin-erro" class="erro" hidden></p>
+      <p id="checkin-status" class="checkin-status">Aponte a câmera e tire a foto.</p>
+      <div class="checkin-acoes">
+        <button id="btn-checkin-foto" class="btn-primario" type="button">Tirar foto</button>
+        <button id="btn-checkin-salvar" class="btn-primario" type="button" hidden>Salvar foto</button>
+        <button id="btn-checkin-outra" class="btn-secundario" type="button" hidden>Tirar outra</button>
+      </div>
+      <label class="checkin-arquivo">
+        Se a câmera não abrir, escolha uma foto
+        <input id="checkin-arquivo" type="file" accept="image/*" capture="environment">
+      </label>
+    </section>
+  </div>
+
+  <div id="aviso-instalar" class="aviso-instalar" hidden>
+    <div class="aviso-instalar-card" role="dialog" aria-labelledby="aviso-instalar-titulo">
+      <h2 id="aviso-instalar-titulo">Instalar o aplicativo</h2>
+      <p id="aviso-instalar-texto">Você pode instalar este aplicativo no celular para abrir direto da tela inicial.</p>
+      <div class="aviso-instalar-acoes">
+        <button id="btn-instalar" class="btn-primario" type="button">Instalar</button>
+        <button id="btn-ignorar-instalar" class="btn-secundario" type="button">Ignorar</button>
+      </div>
+    </div>
   </div>
 
   <div id="modal-ia" class="modal no-print" hidden>
@@ -249,6 +310,7 @@
 
   <div id="pdf-host" class="pdf-host" aria-hidden="true"></div>
   <script src="vendor/html2pdf.bundle.min.js"></script>
+  <script src="checkin.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

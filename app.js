@@ -662,6 +662,36 @@ function validarSilencioso() {
   return !texto("data") || dataValida(texto("data"));
 }
 
+function mostrarMenu() {
+  encerrarCheckin();
+  $("menu").hidden = false;
+  $("relatorio").hidden = true;
+  $("checkin").hidden = true;
+  $("btn-voltar-menu").hidden = true;
+  $("topo-titulo").textContent = "Operação";
+  document.body.classList.remove("pronto");
+}
+
+function abrirRelatorio() {
+  encerrarCheckin();
+  $("menu").hidden = true;
+  $("checkin").hidden = true;
+  $("relatorio").hidden = false;
+  $("btn-voltar-menu").hidden = false;
+  $("topo-titulo").textContent = "Relatório de Ocorrências";
+  if (!$("data").value) $("data").value = hojeISO();
+}
+
+function abrirCheckin() {
+  $("menu").hidden = true;
+  $("relatorio").hidden = true;
+  $("checkin").hidden = false;
+  $("btn-voltar-menu").hidden = false;
+  $("topo-titulo").textContent = "Foto check-in";
+  document.body.classList.remove("pronto");
+  iniciarCheckin();
+}
+
 function entrar(nome, matricula) {
   usuario = { nome, matricula };
   sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
@@ -669,6 +699,7 @@ function entrar(nome, matricula) {
   $("usuario-matricula").textContent = `Matrícula ${matricula}`;
   $("acesso").hidden = true;
   $("app").hidden = false;
+  mostrarMenu();
 }
 
 function sair() {
@@ -677,6 +708,7 @@ function sair() {
   assuntoTravado = false;
   evidencias = [];
   textoIa = null;
+  encerrarCheckin();
   renderizarListaEvidencias();
   sessionStorage.removeItem(CHAVE_USUARIO);
   sessionStorage.removeItem(CHAVE_RASCUNHO);
@@ -841,6 +873,75 @@ $("form-acesso").addEventListener("submit", (evento) => {
 });
 
 $("btn-trocar").addEventListener("click", sair);
+$("btn-voltar-menu").addEventListener("click", mostrarMenu);
+$("btn-abrir-relatorio").addEventListener("click", abrirRelatorio);
+$("btn-abrir-checkin").addEventListener("click", abrirCheckin);
+
+let pedidoInstalar = null;
+
+function appInstalado() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function ehCelular() {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia("(max-width: 900px)").matches;
+}
+
+function ehIphone() {
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+function textoInstalar() {
+  if (ehIphone()) {
+    return "No iPhone, toque em Compartilhar, no Safari, e depois em Adicionar à Tela de Início.";
+  }
+  if (pedidoInstalar) {
+    return "Toque em Instalar para colocar o aplicativo na tela inicial do celular.";
+  }
+  return "No Android, abra o menu do Chrome e toque em Instalar aplicativo ou Adicionar à tela inicial.";
+}
+
+function mostrarAvisoInstalar() {
+  if (appInstalado() || !ehCelular()) return;
+  if (sessionStorage.getItem("cbtu-rdo-ignorar-instalar") === "1") return;
+  $("aviso-instalar-texto").textContent = textoInstalar();
+  $("aviso-instalar").hidden = false;
+}
+
+window.addEventListener("beforeinstallprompt", (evento) => {
+  evento.preventDefault();
+  pedidoInstalar = evento;
+  if (!$("aviso-instalar").hidden) $("aviso-instalar-texto").textContent = textoInstalar();
+});
+
+window.addEventListener("appinstalled", () => {
+  pedidoInstalar = null;
+  $("aviso-instalar").hidden = true;
+});
+
+$("btn-ignorar-instalar").addEventListener("click", () => {
+  sessionStorage.setItem("cbtu-rdo-ignorar-instalar", "1");
+  $("aviso-instalar").hidden = true;
+});
+
+$("btn-instalar").addEventListener("click", async () => {
+  if (pedidoInstalar) {
+    pedidoInstalar.prompt();
+    await pedidoInstalar.userChoice.catch(() => null);
+    pedidoInstalar = null;
+    $("aviso-instalar").hidden = true;
+    return;
+  }
+  $("aviso-instalar-texto").textContent = textoInstalar();
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
+mostrarAvisoInstalar();
 
 function abrirModalIa() {
   $("modal-ia").hidden = false;
