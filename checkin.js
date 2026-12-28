@@ -303,11 +303,10 @@ function mostrarFotoPronta() {
   $("checkin-video").hidden = true;
   $("checkin-canvas").hidden = false;
   $("checkin-vivo").hidden = true;
-  $("btn-checkin-foto").hidden = true;
-  $("btn-checkin-salvar").hidden = false;
-  $("btn-checkin-outra").hidden = false;
+  $("checkin-acoes-camera").hidden = true;
+  $("checkin-acoes-pronta").hidden = false;
   $("checkin-proporcoes").hidden = true;
-  $("checkin-status").textContent = "Confira a foto e salve no celular.";
+  $("checkin-status").textContent = "Confira a foto. Salve ou envie.";
 }
 
 function mostrarCameraCheckin() {
@@ -315,9 +314,8 @@ function mostrarCameraCheckin() {
   $("checkin-video").hidden = false;
   $("checkin-canvas").hidden = true;
   $("checkin-vivo").hidden = false;
-  $("btn-checkin-foto").hidden = false;
-  $("btn-checkin-salvar").hidden = true;
-  $("btn-checkin-outra").hidden = true;
+  $("checkin-acoes-camera").hidden = false;
+  $("checkin-acoes-pronta").hidden = true;
   $("checkin-proporcoes").hidden = false;
   $("checkin-status").textContent = "Aponte a câmera e tire a foto.";
 }
@@ -397,14 +395,20 @@ function blobDaFoto() {
   });
 }
 
+async function arquivoDaFoto() {
+  const blob = await blobDaFoto();
+  const nome = `CHECKIN_${agoraCheckin().arquivo}.jpg`;
+  return { blob, nome, arquivo: new File([blob], nome, { type: "image/jpeg" }) };
+}
+
 async function salvarFotoCheckin() {
   if (!checkinFotoPronta) return;
   const botao = $("btn-checkin-salvar");
+  const nomeBotao = botao.querySelector(".checkin-acao-nome");
   botao.disabled = true;
-  botao.textContent = "Salvando…";
+  nomeBotao.textContent = "Salvando";
   try {
-    const blob = await blobDaFoto();
-    const nome = `CHECKIN_${agoraCheckin().arquivo}.jpg`;
+    const { blob, nome } = await arquivoDaFoto();
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -421,7 +425,36 @@ async function salvarFotoCheckin() {
     }
   } finally {
     botao.disabled = false;
-    botao.textContent = "Salvar foto";
+    nomeBotao.textContent = "Salvar";
+  }
+}
+
+async function compartilharFotoCheckin() {
+  if (!checkinFotoPronta) return;
+  const botao = $("btn-checkin-compartilhar");
+  const nomeBotao = botao.querySelector(".checkin-acao-nome");
+  botao.disabled = true;
+  nomeBotao.textContent = "Enviando";
+  try {
+    const { arquivo } = await arquivoDaFoto();
+    if (navigator.canShare?.({ files: [arquivo] })) {
+      await navigator.share({ files: [arquivo], title: "Foto check-in" });
+      $("checkin-status").textContent = "Foto pronta para enviar.";
+      return;
+    }
+    if (navigator.share) {
+      await navigator.share({ title: "Foto check-in", text: "Foto check-in CBTU" });
+      $("checkin-status").textContent = "Foto pronta para enviar.";
+      return;
+    }
+    mostrarErroCheckin("Este aparelho não abre o envio. Use Salvar.");
+  } catch (erro) {
+    if (erro?.name !== "AbortError") {
+      mostrarErroCheckin("Não foi possível enviar a foto. Tente de novo.");
+    }
+  } finally {
+    botao.disabled = false;
+    nomeBotao.textContent = "Enviar";
   }
 }
 
@@ -454,6 +487,7 @@ $("btn-checkin-outra").addEventListener("click", () => {
 });
 
 $("btn-checkin-salvar").addEventListener("click", salvarFotoCheckin);
+$("btn-checkin-compartilhar").addEventListener("click", compartilharFotoCheckin);
 
 document.querySelectorAll(".checkin-proporcao").forEach((botao) => {
   botao.addEventListener("click", () => aplicarProporcaoCheckin(botao.dataset.proporcao));

@@ -283,15 +283,41 @@
       </div>
       <p id="checkin-erro" class="erro" hidden></p>
       <p id="checkin-status" class="checkin-status">Aponte a câmera e tire a foto.</p>
-      <div class="checkin-acoes">
-        <button id="btn-checkin-foto" class="btn-primario" type="button">Tirar foto</button>
-        <button id="btn-checkin-salvar" class="btn-primario" type="button" hidden>Salvar foto</button>
-        <button id="btn-checkin-outra" class="btn-secundario" type="button" hidden>Tirar outra</button>
+      <div id="checkin-acoes-camera" class="checkin-acoes">
+        <button id="btn-checkin-foto" class="checkin-acao checkin-acao-principal" type="button">
+          <span class="checkin-acao-icone" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M8 16h6l3-5h14l3 5h6a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V18a2 2 0 0 1 2-2z"></path><circle cx="24" cy="28" r="7"></circle></svg>
+          </span>
+          <span class="checkin-acao-nome">Tirar</span>
+        </button>
+        <label class="checkin-acao checkin-arquivo">
+          <span class="checkin-acao-icone" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><rect x="8" y="12" width="32" height="24" rx="3"></rect><circle cx="18" cy="22" r="3"></circle><path d="M8 30l9-8 7 6 6-5 10 9"></path></svg>
+          </span>
+          <span class="checkin-acao-nome">Galeria</span>
+          <input id="checkin-arquivo" type="file" accept="image/*">
+        </label>
       </div>
-      <label class="checkin-arquivo">
-        Escolher uma foto da galeria
-        <input id="checkin-arquivo" type="file" accept="image/*">
-      </label>
+      <div id="checkin-acoes-pronta" class="checkin-acoes" hidden>
+        <button id="btn-checkin-salvar" class="checkin-acao checkin-acao-principal" type="button">
+          <span class="checkin-acao-icone" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M24 8v22"></path><path d="M15 22l9 9 9-9"></path><path d="M10 38h28"></path></svg>
+          </span>
+          <span class="checkin-acao-nome">Salvar</span>
+        </button>
+        <button id="btn-checkin-compartilhar" class="checkin-acao checkin-acao-enviar" type="button">
+          <span class="checkin-acao-icone" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><circle cx="34" cy="12" r="5"></circle><circle cx="14" cy="24" r="5"></circle><circle cx="34" cy="36" r="5"></circle><path d="M18.5 21.5l11-7"></path><path d="M18.5 26.5l11 7"></path></svg>
+          </span>
+          <span class="checkin-acao-nome">Enviar</span>
+        </button>
+        <button id="btn-checkin-outra" class="checkin-acao" type="button">
+          <span class="checkin-acao-icone" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M34 16a12 12 0 1 0 2 10"></path><path d="M34 10v8h-8"></path></svg>
+          </span>
+          <span class="checkin-acao-nome">Outra</span>
+        </button>
+      </div>
     </section>
   </div>
 

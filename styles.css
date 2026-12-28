@@ -982,24 +982,74 @@ legend {
 }
 
 .checkin-acoes {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 22px;
+  margin-top: 6px;
+}
+
+.checkin-acao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--azul-tinta);
+  cursor: pointer;
+}
+
+.checkin-acao-icone {
+  width: 58px;
+  height: 58px;
   display: grid;
-  gap: 8px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--azul);
+  box-shadow: 0 8px 16px rgba(8, 50, 76, 0.12);
+}
+
+.checkin-acao-icone svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--azul-escuro);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.checkin-acao-principal .checkin-acao-icone {
+  background: var(--azul);
+  border-color: var(--azul);
+}
+
+.checkin-acao-principal .checkin-acao-icone svg { stroke: #fff; }
+
+.checkin-acao-enviar .checkin-acao-icone {
+  background: var(--verde);
+  border-color: var(--verde);
+}
+
+.checkin-acao-enviar .checkin-acao-icone svg { stroke: #fff; }
+
+.checkin-acao-nome {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.checkin-acao:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .checkin-arquivo {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border: 1.5px solid var(--azul);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--azul-escuro);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .checkin-arquivo input {
