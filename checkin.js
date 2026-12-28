@@ -6,6 +6,33 @@ let checkinRelogio = 0;
 let checkinLocal = null;
 let checkinFotoPronta = false;
 let checkinMontando = false;
+let checkinProporcao = "3:4";
+
+const CHECKIN_PROPORCOES = {
+  "3:4": 3 / 4,
+  "9:16": 9 / 16,
+  "1:1": 1,
+};
+
+function aplicarProporcaoCheckin(valor) {
+  if (!CHECKIN_PROPORCOES[valor]) return;
+  checkinProporcao = valor;
+  const palco = $("checkin-palco");
+  if (palco) palco.dataset.proporcao = valor;
+  document.querySelectorAll(".checkin-proporcao").forEach((botao) => {
+    botao.classList.toggle("is-ativa", botao.dataset.proporcao === valor);
+  });
+}
+
+function recorteCentral(largura, altura, proporcao) {
+  const atual = largura / altura;
+  if (atual > proporcao) {
+    const larguraCorte = altura * proporcao;
+    return { sx: (largura - larguraCorte) / 2, sy: 0, sw: larguraCorte, sh: altura };
+  }
+  const alturaCorte = largura / proporcao;
+  return { sx: 0, sy: (altura - alturaCorte) / 2, sw: largura, sh: alturaCorte };
+}
 
 function doisDigitos(numero) {
   return String(numero).padStart(2, "0");
@@ -204,13 +231,14 @@ async function montarFotoCheckin(origem) {
   const larguraOrigem = origem.videoWidth || origem.naturalWidth || origem.width;
   const alturaOrigem = origem.videoHeight || origem.naturalHeight || origem.height;
   if (!larguraOrigem || !alturaOrigem) throw new Error("foto");
-  const escala = Math.min(1, 1600 / Math.max(larguraOrigem, alturaOrigem));
-  const largura = Math.max(1, Math.round(larguraOrigem * escala));
-  const altura = Math.max(1, Math.round(alturaOrigem * escala));
+  const corte = recorteCentral(larguraOrigem, alturaOrigem, CHECKIN_PROPORCOES[checkinProporcao] || 3 / 4);
+  const escala = Math.min(1, 1600 / Math.max(corte.sw, corte.sh));
+  const largura = Math.max(1, Math.round(corte.sw * escala));
+  const altura = Math.max(1, Math.round(corte.sh * escala));
   canvas.width = largura;
   canvas.height = altura;
   const contexto = canvas.getContext("2d");
-  contexto.drawImage(origem, 0, 0, largura, altura);
+  contexto.drawImage(origem, corte.sx, corte.sy, corte.sw, corte.sh, 0, 0, largura, altura);
 
   const agora = agoraCheckin();
   const margem = Math.round(largura * 0.04);
@@ -278,6 +306,7 @@ function mostrarFotoPronta() {
   $("btn-checkin-foto").hidden = true;
   $("btn-checkin-salvar").hidden = false;
   $("btn-checkin-outra").hidden = false;
+  $("checkin-proporcoes").hidden = true;
   $("checkin-status").textContent = "Confira a foto e salve no celular.";
 }
 
@@ -289,6 +318,7 @@ function mostrarCameraCheckin() {
   $("btn-checkin-foto").hidden = false;
   $("btn-checkin-salvar").hidden = true;
   $("btn-checkin-outra").hidden = true;
+  $("checkin-proporcoes").hidden = false;
   $("checkin-status").textContent = "Aponte a câmera e tire a foto.";
 }
 
@@ -398,9 +428,24 @@ async function salvarFotoCheckin() {
   }
 }
 
-$("btn-checkin-foto").addEventListener("click", () => {
+async function esperarCameraPronta(video) {
+  if (video.videoWidth) return true;
+  await new Promise((resolve) => {
+    const pronto = () => {
+      video.removeEventListener("loadeddata", pronto);
+      resolve();
+    };
+    video.addEventListener("loadeddata", pronto);
+    window.setTimeout(pronto, 2500);
+  });
+  return Boolean(video.videoWidth);
+}
+
+$("btn-checkin-foto").addEventListener("click", async () => {
   const video = $("checkin-video");
-  if (!video.videoWidth) {
+  if (!checkinStream) await abrirCameraCheckin();
+  const pronta = await esperarCameraPronta(video);
+  if (!pronta) {
     mostrarErroCheckin("A câmera ainda não está pronta. Espere a imagem aparecer ou escolha uma foto.");
     return;
   }
@@ -412,6 +457,12 @@ $("btn-checkin-outra").addEventListener("click", () => {
 });
 
 $("btn-checkin-salvar").addEventListener("click", salvarFotoCheckin);
+
+document.querySelectorAll(".checkin-proporcao").forEach((botao) => {
+  botao.addEventListener("click", () => aplicarProporcaoCheckin(botao.dataset.proporcao));
+});
+
+aplicarProporcaoCheckin("3:4");
 
 $("checkin-arquivo").addEventListener("change", async (evento) => {
   const arquivo = evento.target.files?.[0];

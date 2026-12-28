@@ -264,7 +264,12 @@
     </div>
 
     <section id="checkin" class="checkin" hidden>
-      <div class="checkin-palco">
+      <div id="checkin-proporcoes" class="checkin-proporcoes" role="group" aria-label="Proporção da foto">
+        <button class="checkin-proporcao is-ativa" type="button" data-proporcao="3:4">3:4</button>
+        <button class="checkin-proporcao" type="button" data-proporcao="9:16">9:16</button>
+        <button class="checkin-proporcao" type="button" data-proporcao="1:1">1:1</button>
+      </div>
+      <div id="checkin-palco" class="checkin-palco" data-proporcao="3:4">
         <video id="checkin-video" class="checkin-video" playsinline autoplay muted></video>
         <canvas id="checkin-canvas" class="checkin-canvas" hidden></canvas>
         <div id="checkin-vivo" class="checkin-vivo">
@@ -310,7 +315,7 @@
 
   <div id="pdf-host" class="pdf-host" aria-hidden="true"></div>
   <script src="vendor/html2pdf.bundle.min.js"></script>
-  <script src="checkin.js"></script>
   <script src="app.js"></script>
+  <script src="checkin.js"></script>
 </body>
 </html>
