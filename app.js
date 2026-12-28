@@ -405,7 +405,7 @@ function renderizarFolha() {
     : `Matrícula ${escapar(usuario.matricula)}`;
 
   const anexosHtml = evidencias.length
-    ? `<section class="anexos html2pdf__page-break">
+    ? `<section class="anexos">
       <h2 class="anexos-titulo">Anexo — Evidências</h2>
       ${evidencias.map((item, indice) => `
         <figure class="anexo-foto avoid-break">
@@ -794,6 +794,74 @@ function restaurar() {
   }
 }
 
+function opcoesCapturaPdf() {
+  return {
+    margin: 0,
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: {
+      scale: window.innerWidth < 800 ? 1.5 : 2,
+      backgroundColor: "#ffffff",
+      useCORS: true,
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: Math.max(window.innerWidth, 794),
+    },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+    pagebreak: { mode: [] },
+  };
+}
+
+function prepararClonePdf(origem) {
+  const clone = origem.cloneNode(true);
+  clone.hidden = false;
+  clone.classList.add("folha-pdf");
+  clone.querySelectorAll(".selo-produto").forEach((selo) => selo.remove());
+  clone.style.width = "794px";
+  clone.style.maxWidth = "794px";
+  clone.style.margin = "0";
+  return clone;
+}
+
+async function decodificarImagens(raiz) {
+  await Promise.all([...raiz.querySelectorAll("img")].map((item) => item.decode().catch(() => {})));
+}
+
+function criarPaginaAnexo(comTitulo) {
+  const pagina = document.createElement("article");
+  pagina.className = "folha folha-pdf folha-anexo-pdf";
+  pagina.innerHTML = `<section class="anexos">${comTitulo ? '<h2 class="anexos-titulo">Anexo — Evidências</h2>' : ""}</section>`;
+  return pagina;
+}
+
+function fotoCabeNaPagina(pagina, foto) {
+  const limite = pagina.getBoundingClientRect().bottom - 4;
+  return foto.getBoundingClientRect().bottom <= limite && pagina.scrollHeight <= pagina.clientHeight + 1;
+}
+
+async function montarPaginasAnexo(host, anexos) {
+  const fotos = [...anexos.querySelectorAll(".anexo-foto")].map((foto) => foto.cloneNode(true));
+  const paginas = [];
+  let pagina = criarPaginaAnexo(true);
+  host.appendChild(pagina);
+  await decodificarImagens(pagina);
+
+  for (const foto of fotos) {
+    pagina.querySelector(".anexos").appendChild(foto);
+    await decodificarImagens(foto);
+    if (!fotoCabeNaPagina(pagina, foto) && pagina.querySelectorAll(".anexo-foto").length > 1) {
+      foto.remove();
+      paginas.push(pagina);
+      pagina = criarPaginaAnexo(false);
+      host.appendChild(pagina);
+      pagina.querySelector(".anexos").appendChild(foto);
+      await decodificarImagens(foto);
+    }
+  }
+
+  paginas.push(pagina);
+  return paginas;
+}
+
 async function gerarPdf() {
   if (!validarRelatorio()) return;
   renderizarFolha();
@@ -802,37 +870,33 @@ async function gerarPdf() {
   botao.disabled = true;
   botao.textContent = "Gerando PDF…";
   host.replaceChildren();
-  const clone = $("folha").cloneNode(true);
-  clone.hidden = false;
-  clone.classList.add("folha-pdf");
-  clone.querySelectorAll(".selo-produto").forEach((selo) => selo.remove());
-  clone.style.width = "794px";
-  clone.style.maxWidth = "794px";
-  clone.style.margin = "0";
+  const clone = prepararClonePdf($("folha"));
+  const anexos = clone.querySelector(".anexos");
+  anexos?.remove();
   host.appendChild(clone);
   const rolagemX = window.scrollX;
   const rolagemY = window.scrollY;
   window.scrollTo(0, 0);
   try {
-    await Promise.all([...clone.querySelectorAll("img")].map((item) => item.decode().catch(() => {})));
-    await html2pdf()
-      .set({
-        margin: 0,
-        filename: nomeArquivo(),
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: {
-          scale: window.innerWidth < 800 ? 1.5 : 2,
-          backgroundColor: "#ffffff",
-          useCORS: true,
-          scrollX: 0,
-          scrollY: 0,
-          windowWidth: Math.max(window.innerWidth, 794),
-        },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["legacy"] },
-      })
+    await decodificarImagens(clone);
+    const pdf = await html2pdf()
+      .set({ ...opcoesCapturaPdf(), filename: nomeArquivo() })
       .from(clone)
-      .save();
+      .toPdf()
+      .get("pdf");
+    if (anexos) {
+      const paginas = await montarPaginasAnexo(host, anexos);
+      for (const pagina of paginas) {
+        const canvas = await html2pdf()
+          .set(opcoesCapturaPdf())
+          .from(pagina)
+          .toCanvas()
+          .get("canvas");
+        pdf.addPage();
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.98), "JPEG", 0, 0, 210, 297);
+      }
+    }
+    pdf.save(nomeArquivo());
   } catch {
     mostrarErro("form-erro", "Não foi possível baixar o PDF. A impressão foi aberta para você salvar como PDF.");
     window.print();

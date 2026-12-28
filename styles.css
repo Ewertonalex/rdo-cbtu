@@ -739,6 +739,24 @@ legend {
 .folha.folha-pdf .assinatura-linha { height: 14mm; }
 .folha.folha-pdf .folha-rodape { margin-top: 12px !important; }
 
+.folha.folha-pdf .anexos {
+  margin-top: 0;
+  break-before: auto;
+  page-break-before: auto;
+}
+
+.folha.folha-pdf .anexo-foto img {
+  max-height: 118mm;
+}
+
+.folha.folha-anexo-pdf {
+  height: 297mm;
+  min-height: 297mm;
+  max-height: 297mm;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
 @media (min-width: 981px) {
   .preview-panel {
     position: sticky;
@@ -1149,8 +1167,17 @@ legend {
   .meta div.cheio { grid-column: 1 / -1; border-right: 0; }
   .protocolo { width: 42mm; }
 
-  .bloco, .assinatura, .assunto-bloco, .meta, .dados tr {
+  .bloco, .assinatura, .assunto-bloco, .meta, .dados tr, .anexo-foto {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .anexos {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .anexo-foto img {
+    max-height: 118mm;
   }
 }
