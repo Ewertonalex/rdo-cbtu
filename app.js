@@ -662,7 +662,17 @@ function validarSilencioso() {
   return !texto("data") || dataValida(texto("data"));
 }
 
-function mostrarMenu() {
+function telaAtual() {
+  return history.state?.telaRdo || "";
+}
+
+function marcarTela(tela, modo) {
+  const estado = { telaRdo: tela };
+  if (modo === "push" && telaAtual() !== tela) history.pushState(estado, "");
+  else history.replaceState(estado, "");
+}
+
+function mostrarMenu(opcoes = {}) {
   encerrarCheckin();
   $("menu").hidden = false;
   $("relatorio").hidden = true;
@@ -670,9 +680,10 @@ function mostrarMenu() {
   $("btn-voltar-menu").hidden = true;
   $("topo-titulo").textContent = "Operação";
   document.body.classList.remove("pronto");
+  if (opcoes.historico !== false) marcarTela("menu", "replace");
 }
 
-function abrirRelatorio() {
+function abrirRelatorio(opcoes = {}) {
   encerrarCheckin();
   $("menu").hidden = true;
   $("checkin").hidden = true;
@@ -680,9 +691,10 @@ function abrirRelatorio() {
   $("btn-voltar-menu").hidden = false;
   $("topo-titulo").textContent = "Relatório de Ocorrências";
   if (!$("data").value) $("data").value = hojeISO();
+  if (opcoes.historico !== false) marcarTela("relatorio", "push");
 }
 
-function abrirCheckin() {
+function abrirCheckin(opcoes = {}) {
   $("menu").hidden = true;
   $("relatorio").hidden = true;
   $("checkin").hidden = false;
@@ -690,6 +702,25 @@ function abrirCheckin() {
   $("topo-titulo").textContent = "Foto check-in";
   document.body.classList.remove("pronto");
   iniciarCheckin();
+  if (opcoes.historico !== false) marcarTela("checkin", "push");
+}
+
+function voltarAoMenu() {
+  if (telaAtual() === "relatorio" || telaAtual() === "checkin") {
+    history.back();
+    return;
+  }
+  mostrarMenu();
+}
+
+function aplicarTelaSalva() {
+  const tela = telaAtual();
+  if (tela === "relatorio") abrirRelatorio({ historico: false });
+  else if (tela === "checkin") abrirCheckin({ historico: false });
+  else {
+    mostrarMenu({ historico: false });
+    marcarTela("menu", "replace");
+  }
 }
 
 function entrar(nome, matricula) {
@@ -699,7 +730,7 @@ function entrar(nome, matricula) {
   $("usuario-matricula").textContent = `Matrícula ${matricula}`;
   $("acesso").hidden = true;
   $("app").hidden = false;
-  mostrarMenu();
+  aplicarTelaSalva();
 }
 
 function sair() {
@@ -724,6 +755,7 @@ function sair() {
   mostrarErro("form-erro", "");
   $("acesso").hidden = false;
   $("app").hidden = true;
+  marcarTela("acesso", "replace");
   $("nome").focus();
 }
 
@@ -873,9 +905,19 @@ $("form-acesso").addEventListener("submit", (evento) => {
 });
 
 $("btn-trocar").addEventListener("click", sair);
-$("btn-voltar-menu").addEventListener("click", mostrarMenu);
-$("btn-abrir-relatorio").addEventListener("click", abrirRelatorio);
-$("btn-abrir-checkin").addEventListener("click", abrirCheckin);
+$("btn-voltar-menu").addEventListener("click", voltarAoMenu);
+$("btn-voltar-relatorio").addEventListener("click", voltarAoMenu);
+$("btn-voltar-checkin").addEventListener("click", voltarAoMenu);
+$("btn-abrir-relatorio").addEventListener("click", () => abrirRelatorio());
+$("btn-abrir-checkin").addEventListener("click", () => abrirCheckin());
+
+window.addEventListener("popstate", (evento) => {
+  if (!usuario || $("app").hidden) return;
+  const tela = evento.state?.telaRdo || "menu";
+  if (tela === "relatorio") abrirRelatorio({ historico: false });
+  else if (tela === "checkin") abrirCheckin({ historico: false });
+  else mostrarMenu({ historico: false });
+});
 
 let pedidoInstalar = null;
 
@@ -1130,3 +1172,11 @@ window.addEventListener("afterprint", () => {
 });
 
 restaurar();
+if (!usuario) marcarTela("acesso", "replace");
+window.addEventListener("pageshow", () => {
+  if (!usuario) {
+    marcarTela("acesso", "replace");
+    return;
+  }
+  if (!telaAtual()) aplicarTelaSalva();
+});

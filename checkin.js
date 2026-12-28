@@ -325,7 +325,7 @@ function mostrarCameraCheckin() {
 async function abrirCameraCheckin() {
   encerrarCameraCheckin();
   if (!navigator.mediaDevices?.getUserMedia) {
-    mostrarErroCheckin("Este aparelho não abriu a câmera. Escolha uma foto abaixo.");
+    mostrarErroCheckin("Este aparelho não abriu a câmera. Escolha uma foto da galeria.");
     return;
   }
   try {
@@ -337,7 +337,7 @@ async function abrirCameraCheckin() {
     await $("checkin-video").play().catch(() => {});
     mostrarErroCheckin("");
   } catch {
-    mostrarErroCheckin("Não foi possível abrir a câmera. Libere a câmera ou escolha uma foto abaixo.");
+    mostrarErroCheckin("Não foi possível abrir a câmera. Libere a câmera ou escolha uma foto da galeria.");
   }
 }
 
@@ -405,19 +405,16 @@ async function salvarFotoCheckin() {
   try {
     const blob = await blobDaFoto();
     const nome = `CHECKIN_${agoraCheckin().arquivo}.jpg`;
-    const arquivo = new File([blob], nome, { type: "image/jpeg" });
-    if (navigator.canShare?.({ files: [arquivo] })) {
-      await navigator.share({ files: [arquivo], title: "Foto check-in" });
-      $("checkin-status").textContent = "No menu do celular, toque em salvar imagem para guardar na galeria.";
-      return;
-    }
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
     link.download = nome;
+    link.rel = "noopener";
+    document.body.appendChild(link);
     link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-    $("checkin-status").textContent = "A foto foi baixada. No celular, ela fica na galeria ou em Downloads.";
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    $("checkin-status").textContent = "A foto foi salva no celular.";
   } catch (erro) {
     if (erro?.name !== "AbortError") {
       mostrarErroCheckin("Não foi possível salvar a foto. Tente de novo.");
@@ -446,7 +443,7 @@ $("btn-checkin-foto").addEventListener("click", async () => {
   if (!checkinStream) await abrirCameraCheckin();
   const pronta = await esperarCameraPronta(video);
   if (!pronta) {
-    mostrarErroCheckin("A câmera ainda não está pronta. Espere a imagem aparecer ou escolha uma foto.");
+    mostrarErroCheckin("A câmera ainda não está pronta. Espere a imagem aparecer ou escolha uma foto da galeria.");
     return;
   }
   capturarCheckin(video);

@@ -322,6 +322,23 @@ legend {
 
 .topo-usuario button:hover { background: #f3f8fb; }
 
+.btn-voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--azul);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--azul-escuro);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-voltar:hover { background: #f3f8fb; }
+
 .workspace {
   display: grid;
   grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
@@ -764,6 +781,7 @@ legend {
   .topo-usuario button {
     padding: 8px 10px;
     font-size: 12px;
+    flex: 0 0 auto;
   }
 
   .topo-pessoa { text-align: left; }
@@ -969,14 +987,27 @@ legend {
 }
 
 .checkin-arquivo {
-  display: block;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 14px;
-  color: var(--suave);
-  font-size: 13px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--azul);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--azul-escuro);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .checkin-arquivo input {
-  margin-top: 8px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
 }
 
 .aviso-instalar {

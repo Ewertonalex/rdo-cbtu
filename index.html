@@ -50,7 +50,7 @@
           <p id="usuario-nome"></p>
           <p id="usuario-matricula"></p>
         </div>
-        <button id="btn-voltar-menu" type="button" hidden>Voltar ao menu</button>
+        <button id="btn-voltar-menu" type="button" hidden>Voltar</button>
         <button id="btn-trocar" type="button">Trocar usuário</button>
       </div>
     </header>
@@ -78,6 +78,7 @@
 
     <div id="relatorio" class="workspace" hidden>
       <form id="form-rdo" class="painel no-print">
+        <button id="btn-voltar-relatorio" class="btn-voltar no-print" type="button">Voltar ao menu</button>
         <h2>Dados do relatório</h2>
         <p class="ajuda">Pode escrever do seu jeito. Ao montar, o sistema corrige o português e escreve o texto do relatório.</p>
 
@@ -264,6 +265,7 @@
     </div>
 
     <section id="checkin" class="checkin" hidden>
+      <button id="btn-voltar-checkin" class="btn-voltar" type="button">Voltar ao menu</button>
       <div id="checkin-proporcoes" class="checkin-proporcoes" role="group" aria-label="Proporção da foto">
         <button class="checkin-proporcao is-ativa" type="button" data-proporcao="3:4">3:4</button>
         <button class="checkin-proporcao" type="button" data-proporcao="9:16">9:16</button>
@@ -287,8 +289,8 @@
         <button id="btn-checkin-outra" class="btn-secundario" type="button" hidden>Tirar outra</button>
       </div>
       <label class="checkin-arquivo">
-        Se a câmera não abrir, escolha uma foto
-        <input id="checkin-arquivo" type="file" accept="image/*" capture="environment">
+        Escolher uma foto da galeria
+        <input id="checkin-arquivo" type="file" accept="image/*">
       </label>
     </section>
   </div>
