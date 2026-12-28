@@ -16,6 +16,12 @@
 
 [hidden] { display: none !important; }
 
+#nl-badge-frame,
+#nl-hud-frame,
+iframe[title="Powered by Netlify"] {
+  display: none !important;
+}
+
 html, body {
   margin: 0;
   padding: 0;
