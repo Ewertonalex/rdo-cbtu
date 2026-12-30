@@ -974,6 +974,41 @@ legend {
   background: #10202c;
 }
 
+.checkin-video.is-frontal {
+  transform: scaleX(-1);
+}
+
+.checkin-trocar-camera {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(8, 30, 48, 0.58);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.checkin-trocar-camera svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.checkin-trocar-camera:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
 .checkin-vivo {
   position: absolute;
   left: 0;

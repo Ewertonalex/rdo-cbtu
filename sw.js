@@ -1,4 +1,4 @@
-const CACHE = "rdo-cbtu-v8";
+const CACHE = "rdo-cbtu-v9";
 const ARQUIVOS = [
   "./",
   "./index.html",

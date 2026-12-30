@@ -274,6 +274,9 @@
       <div id="checkin-palco" class="checkin-palco" data-proporcao="3:4">
         <video id="checkin-video" class="checkin-video" playsinline autoplay muted></video>
         <canvas id="checkin-canvas" class="checkin-canvas" hidden></canvas>
+        <button id="btn-checkin-camera" class="checkin-trocar-camera" type="button" aria-label="Alternar câmera frontal e traseira">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 18h-4a4 4 0 0 0-4 4v12a4 4 0 0 0 4 4h16"></path><path d="M32 30h4a4 4 0 0 0 4-4V14a4 4 0 0 0-4-4H20"></path><path d="M20 10l-4 4 4 4"></path><path d="M28 38l4-4-4-4"></path><circle cx="24" cy="24" r="5"></circle></svg>
+        </button>
         <div id="checkin-vivo" class="checkin-vivo">
           <p id="checkin-hora" class="checkin-hora">--:--</p>
           <p id="checkin-data" class="checkin-data"></p>
@@ -290,12 +293,12 @@
           </span>
           <span class="checkin-acao-nome">Tirar</span>
         </button>
-        <label class="checkin-acao checkin-arquivo">
+        <label id="checkin-galeria" class="checkin-acao checkin-arquivo" hidden>
           <span class="checkin-acao-icone" aria-hidden="true">
             <svg viewBox="0 0 48 48"><rect x="8" y="12" width="32" height="24" rx="3"></rect><circle cx="18" cy="22" r="3"></circle><path d="M8 30l9-8 7 6 6-5 10 9"></path></svg>
           </span>
           <span class="checkin-acao-nome">Galeria</span>
-          <input id="checkin-arquivo" type="file" accept="image/*">
+          <input id="checkin-arquivo" type="file" accept="image/*" disabled>
         </label>
       </div>
       <div id="checkin-acoes-pronta" class="checkin-acoes" hidden>

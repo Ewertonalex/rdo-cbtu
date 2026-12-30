@@ -1,12 +1,16 @@
 const CHECKIN_DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const CHECKIN_TILE = 256;
 
+const CHECKIN_GALERIA_NOME = "ewerton alexander de oliveira batista";
+
 let checkinStream = null;
 let checkinRelogio = 0;
 let checkinLocal = null;
 let checkinFotoPronta = false;
 let checkinMontando = false;
 let checkinProporcao = "3:4";
+let checkinCamera = "environment";
+let checkinTrocandoCamera = false;
 
 const CHECKIN_PROPORCOES = {
   "3:4": 3 / 4,
@@ -67,6 +71,34 @@ function atualizarRelogioCheckin() {
 
 function mostrarErroCheckin(mensagem) {
   mostrarErro("checkin-erro", mensagem);
+}
+
+function nomeNormalizado(valor) {
+  return String(valor || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
+}
+
+function podeUsarGaleriaCheckin() {
+  return nomeNormalizado(usuario?.nome) === CHECKIN_GALERIA_NOME;
+}
+
+function aplicarAcessoGaleriaCheckin() {
+  const galeria = $("checkin-galeria");
+  const arquivo = $("checkin-arquivo");
+  const liberada = podeUsarGaleriaCheckin();
+  if (galeria) galeria.hidden = !liberada;
+  if (arquivo) arquivo.disabled = !liberada;
+}
+
+function mensagemCameraCheckin(base) {
+  return podeUsarGaleriaCheckin() ? `${base} Escolha uma foto da galeria.` : base;
+}
+
+function cameraFrontalAtiva() {
+  return checkinCamera === "user";
+}
+
+function aplicarEspelhoCamera() {
+  $("checkin-video")?.classList.toggle("is-frontal", cameraFrontalAtiva());
 }
 
 function projetarMapa(lat, lng, zoom) {
@@ -238,7 +270,12 @@ async function montarFotoCheckin(origem) {
   canvas.width = largura;
   canvas.height = altura;
   const contexto = canvas.getContext("2d");
+  if (origem === $("checkin-video") && cameraFrontalAtiva()) {
+    contexto.translate(largura, 0);
+    contexto.scale(-1, 1);
+  }
   contexto.drawImage(origem, corte.sx, corte.sy, corte.sw, corte.sh, 0, 0, largura, altura);
+  contexto.setTransform(1, 0, 0, 1, 0, 0);
 
   const agora = agoraCheckin();
   const margem = Math.round(largura * 0.04);
@@ -306,6 +343,7 @@ function mostrarFotoPronta() {
   $("checkin-acoes-camera").hidden = true;
   $("checkin-acoes-pronta").hidden = false;
   $("checkin-proporcoes").hidden = true;
+  $("btn-checkin-camera").hidden = true;
   $("checkin-status").textContent = "Confira a foto. Salve ou envie.";
 }
 
@@ -317,25 +355,49 @@ function mostrarCameraCheckin() {
   $("checkin-acoes-camera").hidden = false;
   $("checkin-acoes-pronta").hidden = true;
   $("checkin-proporcoes").hidden = false;
+  $("btn-checkin-camera").hidden = false;
+  aplicarAcessoGaleriaCheckin();
   $("checkin-status").textContent = "Aponte a câmera e tire a foto.";
 }
 
 async function abrirCameraCheckin() {
   encerrarCameraCheckin();
+  aplicarEspelhoCamera();
   if (!navigator.mediaDevices?.getUserMedia) {
-    mostrarErroCheckin("Este aparelho não abriu a câmera. Escolha uma foto da galeria.");
+    mostrarErroCheckin(mensagemCameraCheckin("Este aparelho não abriu a câmera."));
     return;
   }
   try {
     checkinStream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      video: { facingMode: { ideal: checkinCamera }, width: { ideal: 1920 }, height: { ideal: 1080 } },
     });
     $("checkin-video").srcObject = checkinStream;
     await $("checkin-video").play().catch(() => {});
+    aplicarEspelhoCamera();
     mostrarErroCheckin("");
   } catch {
-    mostrarErroCheckin("Não foi possível abrir a câmera. Libere a câmera ou escolha uma foto da galeria.");
+    mostrarErroCheckin(mensagemCameraCheckin("Não foi possível abrir a câmera. Libere a câmera."));
+  }
+}
+
+async function alternarCameraCheckin() {
+  if (checkinFotoPronta || checkinMontando || checkinTrocandoCamera) return;
+  const botao = $("btn-checkin-camera");
+  const anterior = checkinCamera;
+  checkinTrocandoCamera = true;
+  botao.disabled = true;
+  checkinCamera = cameraFrontalAtiva() ? "environment" : "user";
+  try {
+    await abrirCameraCheckin();
+    if (!checkinStream) {
+      checkinCamera = anterior;
+      await abrirCameraCheckin();
+      mostrarErroCheckin("Não foi possível trocar a câmera.");
+    }
+  } finally {
+    checkinTrocandoCamera = false;
+    botao.disabled = false;
   }
 }
 
@@ -348,7 +410,8 @@ function encerrarCameraCheckin() {
   if (video) video.srcObject = null;
 }
 
-async function iniciarCheckin() {
+async function iniciarCheckin(opcoes = {}) {
+  if (!opcoes.manterCamera) checkinCamera = "environment";
   mostrarErroCheckin("");
   mostrarCameraCheckin();
   atualizarRelogioCheckin();
@@ -476,14 +539,18 @@ $("btn-checkin-foto").addEventListener("click", async () => {
   if (!checkinStream) await abrirCameraCheckin();
   const pronta = await esperarCameraPronta(video);
   if (!pronta) {
-    mostrarErroCheckin("A câmera ainda não está pronta. Espere a imagem aparecer ou escolha uma foto da galeria.");
+    mostrarErroCheckin(mensagemCameraCheckin("A câmera ainda não está pronta. Espere a imagem aparecer."));
     return;
   }
   capturarCheckin(video);
 });
 
 $("btn-checkin-outra").addEventListener("click", () => {
-  iniciarCheckin();
+  iniciarCheckin({ manterCamera: true });
+});
+
+$("btn-checkin-camera").addEventListener("click", () => {
+  alternarCameraCheckin();
 });
 
 $("btn-checkin-salvar").addEventListener("click", salvarFotoCheckin);
@@ -498,6 +565,10 @@ aplicarProporcaoCheckin("3:4");
 $("checkin-arquivo").addEventListener("change", async (evento) => {
   const arquivo = evento.target.files?.[0];
   evento.target.value = "";
+  if (!podeUsarGaleriaCheckin()) {
+    mostrarErroCheckin("A galeria está disponível só para o usuário autorizado.");
+    return;
+  }
   if (!arquivo) return;
   const url = URL.createObjectURL(arquivo);
   try {
